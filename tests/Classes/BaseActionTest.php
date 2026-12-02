@@ -103,3 +103,20 @@ it('skips invalid action classes and continues processing', function(): void {
 
     BaseAction::findActions();
 });
+
+it('supports every event group unless it declares its own', function(): void {
+    $action = new class extends BaseAction {};
+    $orderAction = new class extends BaseAction
+    {
+        public function eventGroups(): array
+        {
+            return ['order', 'reservation'];
+        }
+    };
+
+    expect($action->eventGroups())->toBe([])
+        ->and($action->supportsEventGroup('customer'))->toBeTrue()
+        ->and($orderAction->supportsEventGroup('reservation'))->toBeTrue()
+        ->and($orderAction->supportsEventGroup('customer'))->toBeFalse()
+        ->and($orderAction->supportsEventGroup(null))->toBeTrue();
+});

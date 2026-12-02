@@ -17,6 +17,7 @@ use Override;
  * @property int|null $automation_rule_id
  * @property string|null $class_name
  * @property array $options
+ * @property int $priority
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read mixed $description

@@ -255,3 +255,75 @@ it('configures automation rule model correctly', function(): void {
         ->and($automationRule->rules['code'])->toContain('sometimes', 'required', 'alpha_dash', 'unique:igniter_automation_rules,code')
         ->and($automationRule->rules['event_class'])->toContain('required');
 });
+
+it('creates one condition record per preset condition row and orders actions', function(): void {
+    $automationRule = AutomationRule::createFromPreset('split_rule', [
+        'name' => 'Split rule',
+        'event' => TestEvent::class,
+        'conditions' => [
+            TestCondition::class => [
+                ['attribute' => 'days_until', 'operator' => 'is', 'value' => 3],
+                ['attribute' => 'hours_until', 'operator' => 'is', 'value' => 15],
+            ],
+        ],
+        'actions' => [
+            TestAction::class => ['template' => 'one'],
+        ],
+    ]);
+
+    $conditions = $automationRule->conditions()->orderBy('priority')->get();
+
+    expect($conditions)->toHaveCount(2)
+        ->and($conditions[0]->options)->toBe([['attribute' => 'days_until', 'operator' => 'is', 'value' => 3]])
+        ->and($conditions[0]->priority)->toBe(0)
+        ->and($conditions[1]->options)->toBe([['attribute' => 'hours_until', 'operator' => 'is', 'value' => 15]])
+        ->and($conditions[1]->priority)->toBe(1)
+        ->and($automationRule->actions()->first()->priority)->toBe(0);
+});
+
+it('duplicates a rule as a disabled custom copy with its conditions and actions', function(): void {
+    $rule = AutomationRule::create([
+        'name' => 'Original rule',
+        'code' => 'original_rule',
+        'description' => 'Original description',
+        'event_class' => TestEvent::class,
+        'config_data' => ['condition_match_type' => 'any'],
+        'is_custom' => 0,
+        'status' => 1,
+    ]);
+    RuleCondition::create([
+        'automation_rule_id' => $rule->getKey(),
+        'class_name' => TestCondition::class,
+        'options' => [['attribute' => 'order_type', 'operator' => 'is', 'value' => 'delivery']],
+        'priority' => 3,
+    ]);
+    RuleAction::create([
+        'automation_rule_id' => $rule->getKey(),
+        'class_name' => TestAction::class,
+        'options' => ['template' => 'one'],
+        'priority' => 2,
+    ]);
+
+    $copy = $rule->duplicate();
+    $secondCopy = $rule->duplicate();
+
+    $condition = RuleCondition::where('automation_rule_id', $copy->getKey())->first();
+    $action = RuleAction::where('automation_rule_id', $copy->getKey())->first();
+
+    expect($copy->getKey())->not->toBe($rule->getKey())
+        ->and($copy->name)->toBe('Original rule (copy)')
+        ->and($copy->code)->toBe('original_rule_copy')
+        ->and($secondCopy->code)->toBe('original_rule_copy_2')
+        ->and($copy->description)->toBe('Original description')
+        ->and($copy->event_class)->toBe(TestEvent::class)
+        ->and($copy->config_data)->toBe(['condition_match_type' => 'any'])
+        ->and((bool)$copy->is_custom)->toBeTrue()
+        ->and((bool)$copy->status)->toBeFalse()
+        ->and($condition->class_name)->toBe(TestCondition::class)
+        ->and($condition->options)->toBe([['attribute' => 'order_type', 'operator' => 'is', 'value' => 'delivery']])
+        ->and($condition->priority)->toBe(3)
+        ->and($action->class_name)->toBe(TestAction::class)
+        ->and($action->options)->toBe(['template' => 'one'])
+        ->and($action->priority)->toBe(2)
+        ->and(RuleCondition::where('automation_rule_id', $rule->getKey())->count())->toBe(1);
+});

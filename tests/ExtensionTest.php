@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Igniter\Automation\Tests;
 
-use Igniter\Admin\Widgets\Form;
 use Igniter\Automation\AutomationRules\Actions\AssignToGroup;
 use Igniter\Automation\AutomationRules\Actions\SendMailTemplate;
 use Igniter\Automation\AutomationRules\Events\OrderSchedule;
@@ -14,9 +13,7 @@ use Igniter\Automation\Classes\BaseEvent;
 use Igniter\Automation\Classes\EventManager;
 use Igniter\Automation\Console\Cleanup;
 use Igniter\Automation\Extension;
-use Igniter\Automation\Http\Controllers\Automations;
-use Igniter\Automation\Models\RuleAction;
-use Igniter\Automation\Tests\Fixtures\TestAction;
+use Igniter\Automation\FormWidgets\AutomationEditor;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
@@ -31,29 +28,24 @@ it('registers event manager singleton and automation cleanup console command', f
     (new Extension($app))->register();
 });
 
-it('extends action form fields on boot', function(): void {
+it('binds automation rule events on boot', function(): void {
     $app = Mockery::mock(Application::class);
-    $form = new class extends Form
-    {
-        public function __construct() {}
-
-        public function getController(): Automations
-        {
-            return new Automations;
-        }
-    };
-    $form->model = new RuleAction;
-    $form->model->applyActionClass(TestAction::class);
-    Event::shouldReceive('listen')->with('admin.form.extendFieldsBefore', Mockery::on(function($callback) use ($form): true {
-        $callback($form);
-
-        return true;
-    }))->once();
-    Event::shouldReceive('listen')->with('automation.order.schedule.hourly', Mockery::any());
-    Event::shouldReceive('listen')->with('automation.reservation.schedule.hourly', Mockery::any());
+    Event::shouldReceive('listen')->with('automation.order.schedule.hourly', Mockery::any())->once();
+    Event::shouldReceive('listen')->with('automation.reservation.schedule.hourly', Mockery::any())->once();
     Event::shouldReceive('listen');
 
     (new Extension($app))->boot();
+});
+
+it('registers the automation editor form widget', function(): void {
+    $app = Mockery::mock(Application::class);
+
+    expect((new Extension($app))->registerFormWidgets())->toBe([
+        AutomationEditor::class => [
+            'label' => 'Automation Editor',
+            'code' => 'automationeditor',
+        ],
+    ]);
 });
 
 it('registers scheduled tasks', function(): void {

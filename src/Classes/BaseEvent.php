@@ -77,7 +77,7 @@ class BaseEvent extends AbstractBase
 
     /**
      * Returns the event group.
-     * @return array
+     * @return string|null
      */
     public function getEventGroup()
     {

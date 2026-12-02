@@ -22,6 +22,12 @@ class AssignToGroup extends BaseAction
     }
 
     #[Override]
+    public function eventGroups(): array
+    {
+        return ['order', 'reservation'];
+    }
+
+    #[Override]
     public function defineFormFields(): array
     {
         return [

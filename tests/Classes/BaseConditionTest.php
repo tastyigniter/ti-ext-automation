@@ -49,3 +49,27 @@ it('skips invalid condition classes and continues processing', function(): void 
 
     BaseCondition::findConditions();
 });
+
+it('supports every event group unless it declares its own', function(): void {
+    $condition = new class extends BaseCondition {};
+    $orderCondition = new class extends BaseCondition
+    {
+        public function eventGroups(): array
+        {
+            return ['order'];
+        }
+    };
+
+    expect($condition->eventGroups())->toBe([])
+        ->and($condition->supportsEventGroup('customer'))->toBeTrue()
+        ->and($orderCondition->supportsEventGroup('order'))->toBeTrue()
+        ->and($orderCondition->supportsEventGroup('customer'))->toBeFalse()
+        ->and($orderCondition->supportsEventGroup(null))->toBeTrue();
+});
+
+it('returns the condition name and description', function(): void {
+    $condition = new class extends BaseCondition {};
+
+    expect($condition->getConditionName())->toBe('Condition')
+        ->and($condition->getConditionDescription())->toBe('Condition description');
+});

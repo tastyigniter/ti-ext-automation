@@ -10,6 +10,7 @@ use Igniter\Admin\Http\Actions\FormController;
 use Igniter\Admin\Http\Actions\ListController;
 use Igniter\Automation\Models\AutomationRule;
 use Igniter\Flame\Exception\FlashException;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Automation Admin Controller
@@ -72,21 +73,14 @@ class Automations extends AdminController
         $this->asExtension('ListController')->index();
     }
 
-    public function edit_onLoadCreateActionForm($context, $recordId): array
+    public function index_onCopy(): RedirectResponse
     {
-        return $this->loadConnectorFormField('actions', $context, $recordId);
+        return $this->copyRule(post('recordId'));
     }
 
-    public function edit_onLoadCreateConditionForm($context, $recordId): array
+    public function edit_onCopy(?string $context = null, mixed $recordId = null): RedirectResponse
     {
-        return $this->loadConnectorFormField('conditions', $context, $recordId);
-    }
-
-    public function formExtendFields($form): void
-    {
-        if ($form->context != 'create') {
-            $form->getField('event_class')->disabled = true;
-        }
+        return $this->copyRule($recordId);
     }
 
     public function formBeforeCreate($model): void
@@ -110,29 +104,16 @@ class Automations extends AdminController
         return $this->validatePasses(post($form->arrayName), $rules);
     }
 
-    protected function loadConnectorFormField($method, $context, $recordId): array
+    protected function copyRule(mixed $recordId): RedirectResponse
     {
-        $actionClass = post('AutomationRule._'.str_singular($method));
-        throw_unless(strlen((string)$actionClass),
-            new FlashException(sprintf('Please select an %s to attach', str_singular($method)))
+        throw_unless($recordId && $automation = AutomationRule::find($recordId),
+            new FlashException(sprintf(lang('igniter::admin.form.not_found'), $recordId)),
         );
 
-        $formController = $this->asExtension('FormController');
-        $model = $formController->formFindModelObject($recordId);
+        $copy = $automation->duplicate();
 
-        $model->$method()->create([
-            'class_name' => $actionClass,
-            'automation_rule_id' => $recordId,
-        ]);
+        flash()->success(lang('igniter.automation::default.alert_rule_copied'));
 
-        $formController->initForm($model, $context);
-        $formField = $this->widgets['form']->getField($method);
-
-        return [
-            '#notification' => $this->makePartial('flash'),
-            '#'.$formField->getId('group') => $this->widgets['form']->renderField($formField, [
-                'useContainer' => false,
-            ]),
-        ];
+        return $this->redirect('igniter/automation/automations/edit/'.$copy->getKey());
     }
 }
