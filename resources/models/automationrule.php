@@ -43,6 +43,17 @@ return [
                     'href' => 'igniter/automation/automations/edit/{id}',
                 ],
             ],
+            'copy' => [
+                'type' => 'button',
+                'iconCssClass' => 'fa fa-copy',
+                'attributes' => [
+                    'class' => 'btn btn-edit',
+                    'title' => 'lang:igniter.automation::default.button_copy_rule',
+                    'aria-label' => 'lang:igniter.automation::default.button_copy_rule',
+                    'data-request' => 'onCopy',
+                    'data-request-data' => 'recordId: {id}',
+                ],
+            ],
             'name' => [
                 'label' => 'lang:admin::lang.label_name',
                 'type' => 'text',
@@ -81,12 +92,20 @@ return [
                     'data-request' => 'onSave',
                     'data-progress-indicator' => 'admin::lang.text_saving',
                 ],
+                'copy' => [
+                    'label' => 'lang:igniter.automation::default.button_copy_rule',
+                    'context' => ['edit'],
+                    'class' => 'btn btn-default',
+                    'data-request' => 'onCopy',
+                    'data-progress-indicator' => 'igniter.automation::default.text_copying',
+                ],
             ],
         ],
         'fields' => [
             'event_class' => [
                 'label' => 'lang:igniter.automation::default.label_event',
                 'type' => 'select',
+                'context' => ['create'],
                 'comment' => 'lang:igniter.automation::default.help_event',
             ],
             'name' => [
@@ -116,91 +135,15 @@ return [
             ],
         ],
         'tabs' => [
+            'paneCssClass' => [
+                'lang:igniter.automation::default.text_tab_rule' => 'bg-light',
+            ],
             'fields' => [
-                'config_data[condition_match_type]' => [
-                    'tab' => 'lang:igniter.automation::default.label_conditions',
-                    'type' => 'radiolist',
+                'automation_editor' => [
+                    'tab' => 'lang:igniter.automation::default.text_tab_rule',
+                    'type' => 'automationeditor',
                     'context' => ['edit', 'preview'],
-                    'inlineMode' => true,
-                    'default' => 'all',
-                    'options' => [
-                        'all' => 'lang:igniter.automation::default.text_condition_match_all',
-                        'any' => 'lang:igniter.automation::default.text_condition_match_any',
-                    ],
                 ],
-                '_condition' => [
-                    'tab' => 'lang:igniter.automation::default.label_conditions',
-                    'type' => 'select',
-                    'context' => ['edit', 'preview'],
-                    'placeholder' => 'lang:admin::lang.text_select',
-                    'comment' => 'lang:igniter.automation::default.help_conditions',
-                    'attributes' => [
-                        'data-request' => 'onLoadCreateConditionForm',
-                        'data-request-success' => '$(\'[data-control="connector"]\').connector();',
-                    ],
-                ],
-                'conditions' => [
-                    'tab' => 'lang:igniter.automation::default.label_conditions',
-                    'type' => 'connector',
-                    'context' => ['edit', 'preview'],
-                    'formName' => 'lang:igniter.automation::default.text_condition_form_name',
-                    'popupSize' => 'modal-lg',
-                    'sortable' => true,
-                    'form' => [
-                        'fields' => [
-                            'options' => [
-                                'label' => 'lang:igniter.automation::default.label_conditions',
-                                'type' => 'repeater',
-                                'commentAbove' => 'lang:igniter.automation::default.help_conditions',
-                                'sortable' => true,
-                                'form' => [
-                                    'fields' => [
-                                        'priority' => [
-                                            'label' => 'lang:igniter.automation::default.column_condition_priority',
-                                            'type' => 'hidden',
-                                        ],
-                                        'attribute' => [
-                                            'label' => 'lang:igniter.automation::default.column_condition_attribute',
-                                            'type' => 'select',
-                                            'options' => 'getAttributeOptions',
-                                        ],
-                                        'operator' => [
-                                            'label' => 'lang:igniter.automation::default.column_condition_operator',
-                                            'type' => 'select',
-                                            'options' => 'getOperatorOptions',
-                                        ],
-                                        'value' => [
-                                            'label' => 'lang:igniter.automation::default.column_condition_value',
-                                            'type' => 'text',
-                                        ],
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-
-                '_action' => [
-                    'tab' => 'lang:igniter.automation::default.label_actions',
-                    'type' => 'select',
-                    'context' => ['edit', 'preview'],
-                    'placeholder' => 'lang:admin::lang.text_select',
-                    'comment' => 'lang:igniter.automation::default.help_actions',
-                    'attributes' => [
-                        'data-request' => 'onLoadCreateActionForm',
-                        'data-request-success' => '$(\'[data-control="connector"]\').connector();',
-                    ],
-                ],
-                'actions' => [
-                    'tab' => 'lang:igniter.automation::default.label_actions',
-                    'type' => 'connector',
-                    'context' => ['edit', 'preview'],
-                    'formName' => 'lang:igniter.automation::default.text_action_form_name',
-                    'popupSize' => 'modal-lg',
-                    'sortable' => true,
-                    'form' => [],
-                ],
-
                 'logs' => [
                     'tab' => 'lang:igniter.automation::default.text_tab_logs',
                     'type' => 'datatable',

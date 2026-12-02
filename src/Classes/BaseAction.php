@@ -61,6 +61,23 @@ class BaseAction extends AbstractBase
     }
 
     /**
+     * Event groups (see BaseEvent::eventDetails() 'group') this action works with.
+     * An empty array means it works with every event.
+     * @return array<int, string>
+     */
+    public function eventGroups(): array
+    {
+        return [];
+    }
+
+    public function supportsEventGroup(?string $group): bool
+    {
+        $groups = $this->eventGroups();
+
+        return !$groups || !$group || in_array($group, $groups, true);
+    }
+
+    /**
      * Extra field configuration for the action.
      * @return array<string, array>
      */

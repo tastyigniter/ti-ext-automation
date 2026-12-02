@@ -4,20 +4,17 @@ declare(strict_types=1);
 
 namespace Igniter\Automation;
 
-use Igniter\Admin\Widgets\Form;
 use Igniter\Automation\AutomationRules\Actions\AssignToGroup;
 use Igniter\Automation\AutomationRules\Actions\SendMailTemplate;
 use Igniter\Automation\AutomationRules\Events\OrderSchedule;
 use Igniter\Automation\AutomationRules\Events\ReservationSchedule;
 use Igniter\Automation\Classes\EventManager;
 use Igniter\Automation\Console\Cleanup;
-use Igniter\Automation\Http\Controllers\Automations;
+use Igniter\Automation\FormWidgets\AutomationEditor;
 use Igniter\Automation\Models\AutomationLog;
-use Igniter\Automation\Models\RuleAction;
 use Igniter\Flame\Support\Facades\Igniter;
 use Igniter\System\Classes\BaseExtension;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Support\Facades\Event;
 use Override;
 
 /**
@@ -39,8 +36,6 @@ class Extension extends BaseExtension
     public function boot(): void
     {
         EventManager::bindRules();
-
-        $this->extendActionFormFields();
 
         Igniter::prunableModel(AutomationLog::class);
     }
@@ -70,6 +65,17 @@ class Extension extends BaseExtension
                         'permission' => 'Igniter.Automation.*',
                     ],
                 ],
+            ],
+        ];
+    }
+
+    #[Override]
+    public function registerFormWidgets(): array
+    {
+        return [
+            AutomationEditor::class => [
+                'label' => 'Automation Editor',
+                'code' => 'automationeditor',
             ],
         ];
     }
@@ -106,15 +112,5 @@ class Extension extends BaseExtension
         })->name('automation-reservation-schedule')->withoutOverlapping(5)->hourly();
 
         $schedule->command('automation:cleanup')->name('Automation Log Cleanup')->daily();
-    }
-
-    protected function extendActionFormFields()
-    {
-        Event::listen('admin.form.extendFieldsBefore', function(Form $form): void {
-            if ($form->getController() instanceof Automations && $form->model instanceof RuleAction) {
-                $form->arrayName .= '[options]';
-                $form->fields = array_get($form->model->getFieldConfig(), 'fields', []);
-            }
-        });
     }
 }

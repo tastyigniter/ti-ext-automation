@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Igniter\Automation\Models;
 
 use Igniter\Automation\AutomationException;
-use Igniter\Automation\Classes\BaseAction;
-use Igniter\Automation\Classes\BaseCondition;
 use Igniter\Automation\Classes\BaseEvent;
 use Igniter\Flame\Database\Builder;
 use Igniter\Flame\Database\Model;
@@ -14,6 +12,7 @@ use Igniter\Flame\Database\Traits\Purgeable;
 use Igniter\Flame\Database\Traits\Validation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Override;
 use Throwable;
 
@@ -106,7 +105,7 @@ class AutomationRule extends Model
                 return false;
             }
 
-            $this->actions->each(function(RuleAction $action) use ($params): void {
+            $this->actions->sortBy('priority')->each(function(RuleAction $action) use ($params): void {
                 $action->triggerAction($params);
             });
         } catch (Throwable $ex) {
@@ -121,14 +120,55 @@ class AutomationRule extends Model
         return array_map(fn(BaseEvent $eventObj): string => $eventObj->getEventName().' - '.$eventObj->getEventDescription(), BaseEvent::findEventObjects());
     }
 
-    public function getActionOptions(): array
+    /**
+     * Creates a disabled, custom copy of this rule with its conditions and actions.
+     */
+    public function duplicate(): self
     {
-        return array_map(fn(BaseAction $actionObj) => $actionObj->getActionName(), BaseAction::findActions());
+        return DB::transaction(function(): self {
+            $copy = new self;
+            $copy->name = $this->name.' '.lang('igniter.automation::default.text_copy_suffix');
+            $copy->code = $this->makeCopyCode();
+            $copy->description = (string)$this->description;
+            $copy->event_class = $this->event_class;
+            $copy->config_data = $this->config_data;
+            $copy->is_custom = true;
+            $copy->status = false;
+            $copy->save();
+
+            foreach (RuleCondition::query()->where('automation_rule_id', $this->getKey())->get() as $condition) {
+                $ruleCondition = new RuleCondition;
+                $ruleCondition->automation_rule_id = $copy->getKey();
+                $ruleCondition->class_name = $condition->class_name;
+                $ruleCondition->options = $condition->options;
+                $ruleCondition->priority = $condition->priority;
+                $ruleCondition->save();
+            }
+
+            foreach (RuleAction::query()->where('automation_rule_id', $this->getKey())->get() as $action) {
+                $ruleAction = new RuleAction;
+                $ruleAction->automation_rule_id = $copy->getKey();
+                $ruleAction->class_name = $action->class_name;
+                $ruleAction->options = $action->options;
+                $ruleAction->priority = $action->priority;
+                $ruleAction->save();
+            }
+
+            return $copy;
+        });
     }
 
-    public function getConditionOptions(): array
+    protected function makeCopyCode(): string
     {
-        return array_map(fn(BaseCondition $conditionObj) => $conditionObj->getConditionName(), BaseCondition::findConditions());
+        $baseCode = $this->code.'_copy';
+        $code = $baseCode;
+        $counter = 2;
+
+        while (self::whereCode($code)->exists()) {
+            $code = $baseCode.'_'.$counter++;
+        }
+
+        return $code;
     }
 
     //
@@ -261,21 +301,29 @@ class AutomationRule extends Model
         $automation->event_class = array_get($preset, 'event');
         $automation->save();
 
+        $priority = 0;
         foreach ($actions as $actionClass => $config) {
             $ruleAction = new RuleAction;
             $ruleAction->options = $config;
             $ruleAction->class_name = $actionClass;
+            $ruleAction->priority = $priority++;
             $ruleAction->automation_rule_id = $automation->getKey();
             $ruleAction->save();
         }
 
+        // Each condition record holds a single attribute/operator/value row
+        $priority = 0;
         $conditions = array_get($preset, 'conditions', []);
-        foreach ($conditions as $conditionClass => $config) {
-            $ruleCondition = new RuleCondition;
-            $ruleCondition->options = $config;
-            $ruleCondition->class_name = $conditionClass;
-            $ruleCondition->automation_rule_id = $automation->getKey();
-            $ruleCondition->save();
+        foreach ($conditions as $conditionClass => $rows) {
+            $rows = array_values((array)$rows);
+            foreach ($rows ?: [[]] as $row) {
+                $ruleCondition = new RuleCondition;
+                $ruleCondition->options = $row ? [$row] : [];
+                $ruleCondition->class_name = $conditionClass;
+                $ruleCondition->priority = $priority++;
+                $ruleCondition->automation_rule_id = $automation->getKey();
+                $ruleCondition->save();
+            }
         }
 
         return $automation;

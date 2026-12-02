@@ -16,7 +16,7 @@ class ReservationSchedule extends BaseEvent
         return [
             'name' => 'Reservation Hourly Schedule',
             'description' => 'Performed on all recent reservations once every hour',
-            'group' => 'order',
+            'group' => 'reservation',
         ];
     }
 
