@@ -109,6 +109,32 @@ it('sends mail template to location', function(): void {
         && array_get($mailable->to, '0.address') === $location->location_email);
 });
 
+it('sends mail template to a location given as an array', function(): void {
+    Mail::fake();
+
+    $location = Location::factory()->create();
+
+    $sendMailTemplate = new SendMailTemplate(new RuleAction([
+        'template' => $this->mailTemplate->code,
+        'send_to' => 'location',
+    ]));
+
+    $sendMailTemplate->triggerAction(['location' => $location->toArray()]);
+
+    Mail::assertSent(AnonymousTemplateMailable::class, fn($mailable): bool => $mailable->getTemplateCode() === $this->mailTemplate->code
+        && array_get($mailable->to, '0.address') === $location->location_email);
+});
+
+it('throws an exception when the location has no email address', function(): void {
+    $sendMailTemplate = new SendMailTemplate(new RuleAction([
+        'template' => $this->mailTemplate->code,
+        'send_to' => 'location',
+    ]));
+
+    expect(fn() => $sendMailTemplate->triggerAction([]))
+        ->toThrow(AutomationException::class, 'SendMailTemplate: Missing a valid location email address');
+});
+
 it('sends mail template to system', function(): void {
     Mail::fake();
 
