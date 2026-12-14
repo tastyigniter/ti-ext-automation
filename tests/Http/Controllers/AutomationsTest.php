@@ -95,6 +95,23 @@ it('sets is_custom and status on form before create', function(): void {
         ->and((bool)$automation->status)->toBeTrue();
 });
 
+it('returns a field error when creating a rule without an event', function(array $data): void {
+    $this->actingAs(User::factory()->superUser()->create(), 'igniter-admin')
+        ->post(route('igniter.automation.automations', ['slug' => 'create']), [
+            'AutomationRule' => $data,
+        ], [
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-IGNITER-REQUEST-HANDLER' => 'onSave',
+        ])
+        ->assertStatus(406)
+        ->assertJsonPath('X_IGNITER_ERROR_FIELDS.event_class.0', fn($message): bool => filled($message));
+
+    expect(AutomationRule::where('is_custom', true)->exists())->toBeFalse();
+})->with([
+    'empty event' => [['event_class' => '']],
+    'no event' => [['name' => 'No event']],
+]);
+
 function automationEditorRequest(AutomationRule $automation, string $handler, array $editorData = [], array $extra = []): TestResponse
 {
     $url = route('igniter.automation.automations', ['slug' => 'edit/'.$automation->getKey()]);
