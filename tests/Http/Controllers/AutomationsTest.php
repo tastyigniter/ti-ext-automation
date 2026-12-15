@@ -165,7 +165,7 @@ it('saves conditions and actions from the automation editor with the rule', func
     automationEditorRequest($automation, 'onSave', [
         'match_type' => 'any',
         'conditions' => [
-            'newa' => ['id' => '', 'subject' => OrderAttribute::class.'::order_type', 'operator' => 'is', 'value' => 'delivery'],
+            'newa' => ['id' => '', 'subject' => OrderAttribute::class.'::order_type', 'operator' => 'in', 'value' => ['delivery']],
             'newb' => ['id' => '', 'subject' => OrderAttribute::class.'::total_items', 'operator' => 'greater', 'value' => '2'],
         ],
         'actions' => [
@@ -179,7 +179,7 @@ it('saves conditions and actions from the automation editor with the rule', func
 
     expect($automation->config_data['condition_match_type'])->toBe('any')
         ->and($conditions)->toHaveCount(2)
-        ->and($conditions[0]->options)->toBe([['attribute' => 'order_type', 'operator' => 'is', 'value' => 'delivery']])
+        ->and($conditions[0]->options)->toBe([['attribute' => 'order_type', 'operator' => 'in', 'value' => ['delivery']]])
         ->and($conditions[0]->priority)->toBe(0)
         ->and($conditions[1]->options[0]['attribute'])->toBe('total_items')
         ->and($conditions[1]->priority)->toBe(1)
