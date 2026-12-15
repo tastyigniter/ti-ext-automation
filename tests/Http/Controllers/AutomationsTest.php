@@ -95,6 +95,23 @@ it('sets is_custom and status on form before create', function(): void {
         ->and((bool)$automation->status)->toBeTrue();
 });
 
+it('returns a field error when creating a rule without an event', function(array $data): void {
+    $this->actingAs(User::factory()->superUser()->create(), 'igniter-admin')
+        ->post(route('igniter.automation.automations', ['slug' => 'create']), [
+            'AutomationRule' => $data,
+        ], [
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-IGNITER-REQUEST-HANDLER' => 'onSave',
+        ])
+        ->assertStatus(406)
+        ->assertJsonPath('X_IGNITER_ERROR_FIELDS.event_class.0', fn($message): bool => filled($message));
+
+    expect(AutomationRule::where('is_custom', true)->exists())->toBeFalse();
+})->with([
+    'empty event' => [['event_class' => '']],
+    'no event' => [['name' => 'No event']],
+]);
+
 function automationEditorRequest(AutomationRule $automation, string $handler, array $editorData = [], array $extra = []): TestResponse
 {
     $url = route('igniter.automation.automations', ['slug' => 'edit/'.$automation->getKey()]);
@@ -148,7 +165,7 @@ it('saves conditions and actions from the automation editor with the rule', func
     automationEditorRequest($automation, 'onSave', [
         'match_type' => 'any',
         'conditions' => [
-            'newa' => ['id' => '', 'subject' => OrderAttribute::class.'::order_type', 'operator' => 'is', 'value' => 'delivery'],
+            'newa' => ['id' => '', 'subject' => OrderAttribute::class.'::order_type', 'operator' => 'in', 'value' => ['delivery']],
             'newb' => ['id' => '', 'subject' => OrderAttribute::class.'::total_items', 'operator' => 'greater', 'value' => '2'],
         ],
         'actions' => [
@@ -162,7 +179,7 @@ it('saves conditions and actions from the automation editor with the rule', func
 
     expect($automation->config_data['condition_match_type'])->toBe('any')
         ->and($conditions)->toHaveCount(2)
-        ->and($conditions[0]->options)->toBe([['attribute' => 'order_type', 'operator' => 'is', 'value' => 'delivery']])
+        ->and($conditions[0]->options)->toBe([['attribute' => 'order_type', 'operator' => 'in', 'value' => ['delivery']]])
         ->and($conditions[0]->priority)->toBe(0)
         ->and($conditions[1]->options[0]['attribute'])->toBe('total_items')
         ->and($conditions[1]->priority)->toBe(1)

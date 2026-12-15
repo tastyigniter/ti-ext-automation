@@ -89,7 +89,7 @@ class Automations extends AdminController
         $model->status = true;
     }
 
-    public function formValidate($model, $form): array|false
+    public function formValidate($model, $form): array
     {
         $rules = [
             ['event_class', 'lang:igniter.automation::default.label_event', 'sometimes|required'],
@@ -101,7 +101,7 @@ class Automations extends AdminController
             $rules[] = ['status', 'lang:igniter::admin.label_status', 'sometimes|required|boolean'];
         }
 
-        return $this->validatePasses(post($form->arrayName), $rules);
+        return $this->validate(post($form->arrayName), $rules);
     }
 
     protected function copyRule(mixed $recordId): RedirectResponse

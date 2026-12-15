@@ -12,7 +12,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-2 mb-3">
-                        <span class="badge rounded-pill text-bg-primary">@lang('igniter.automation::default.text_step_when')</span>
+                        <span class="badge rounded-pill text-bg-info">@lang('igniter.automation::default.text_step_when')</span>
                         <h5 class="card-title mb-0">@lang('igniter.automation::default.text_when_title')</h5>
                     </div>
                     <div class="border rounded p-3">
@@ -43,7 +43,7 @@
                                     @disabled($this->previewMode)
                                 >
                                 <label
-                                    class="btn btn-outline-primary"
+                                    class="btn btn-sm btn-outline-secondary"
                                     for="{{ $this->getId('match-'.$type) }}"
                                 >@lang('igniter.automation::default.text_condition_match_'.$type)</label>
                             @endforeach

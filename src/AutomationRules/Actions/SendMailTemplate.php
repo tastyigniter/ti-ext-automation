@@ -130,9 +130,13 @@ class SendMailTemplate extends BaseAction
 
                 return [$address => $name];
             case 'location':
+                // Mail data built from a model's toArray() holds the location as an array
                 $location = array_get($params, 'location');
+                if (!$email = data_get($location, 'location_email')) {
+                    throw new AutomationException('SendMailTemplate: Missing a valid location email address');
+                }
 
-                return [$location->location_email => $location->location_name];
+                return [$email => (string)data_get($location, 'location_name')];
             case 'staff_group':
                 $groupId = $this->model->staff_group;
                 if (!$groupId || !$staffGroup = UserGroup::find($groupId)) {
