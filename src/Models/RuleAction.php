@@ -9,6 +9,8 @@ use Igniter\Automation\Classes\BaseAction;
 use Igniter\Flame\Database\Builder;
 use Igniter\Flame\Database\Model;
 use Igniter\Flame\Database\Traits\Validation;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -45,27 +47,18 @@ use Override;
  * @mixin Model
  * @mixin BaseAction
  */
+#[Unguarded]
+#[Table(name: 'igniter_automation_rule_actions')]
 class RuleAction extends Model
 {
     use Validation;
 
-    /**
-     * @var string The database table name
-     */
-    protected $table = 'igniter_automation_rule_actions';
-
     public $timestamps = true;
-
-    protected $guarded = [];
 
     public $relation = [
         'belongsTo' => [
             'automation_rule' => [AutomationRule::class, 'key' => 'automation_rule_id'],
         ],
-    ];
-
-    protected $casts = [
-        'options' => 'array',
     ];
 
     public $rules = [
@@ -162,5 +155,12 @@ class RuleAction extends Model
             $this->options = array_merge($this->options ?? [], array_only($this->getAttributes(), $fieldAttributes));
             $this->setRawAttributes(array_except($this->getAttributes(), $fieldAttributes));
         }
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'options' => 'array',
+        ];
     }
 }
