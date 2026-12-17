@@ -140,7 +140,7 @@ class RuleAction extends Model
 
     protected function loadCustomData()
     {
-        $this->setRawAttributes($this->getAttributes() + $this->options, true);
+        $this->setRawAttributes($this->getAttributes() + ($this->options ?? []), true);
     }
 
     protected function setCustomData(): void

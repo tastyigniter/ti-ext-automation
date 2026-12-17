@@ -125,7 +125,7 @@ it('deletes non-customized rules not in presets', function(): void {
         ],
     ])->once();
     app()->instance(ExtensionManager::class, $extensionManager);
-    AutomationRule::create(['is_custom' => 0, 'code' => 'rule2']);
+    AutomationRule::create(['is_custom' => 0, 'code' => 'rule2', 'event_class' => TestEvent::class]);
 
     AutomationRule::syncAll();
 
@@ -142,7 +142,7 @@ it('does not delete customized rules not in presets', function(): void {
         ],
     ])->once();
     app()->instance(ExtensionManager::class, $extensionManager);
-    AutomationRule::create(['is_custom' => 1, 'code' => 'rule2']);
+    AutomationRule::create(['is_custom' => 1, 'code' => 'rule2', 'event_class' => TestEvent::class]);
 
     AutomationRule::syncAll();
 
