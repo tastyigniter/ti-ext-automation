@@ -7,6 +7,8 @@ namespace Igniter\Automation\Models;
 use Igniter\Automation\Classes\BaseCondition;
 use Igniter\Flame\Database\Builder;
 use Igniter\Flame\Database\Model;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -41,25 +43,16 @@ use Override;
  * @method static Builder<static>|RuleCondition whereUpdatedAt($value)
  * @mixin Model
  */
+#[Unguarded]
+#[Table(name: 'igniter_automation_rule_conditions')]
 class RuleCondition extends Model
 {
-    /**
-     * @var string The database table name
-     */
-    protected $table = 'igniter_automation_rule_conditions';
-
     public $timestamps = true;
-
-    protected $guarded = [];
 
     public $relation = [
         'belongsTo' => [
             'automation_rule' => [AutomationRule::class, 'key' => 'automation_rule_id'],
         ],
-    ];
-
-    protected $casts = [
-        'options' => 'array',
     ];
 
     public $rules = [
@@ -124,5 +117,12 @@ class RuleCondition extends Model
     public function getConditionClass()
     {
         return $this->class_name;
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'options' => 'array',
+        ];
     }
 }

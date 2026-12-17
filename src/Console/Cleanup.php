@@ -5,24 +5,14 @@ declare(strict_types=1);
 namespace Igniter\Automation\Console;
 
 use Igniter\Automation\Models\AutomationLog;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Clean up old records from the automation log.')]
+#[Signature('automation:cleanup')]
 class Cleanup extends Command
 {
-    /**
-     * The console command name.
-     *
-     * @var string
-     */
-    protected $signature = 'automation:cleanup';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Clean up old records from the automation log.';
-
     public static $logTTL = 365 / 4;
 
     public function handle(): void

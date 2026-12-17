@@ -6,6 +6,8 @@ namespace Igniter\Automation\Models;
 
 use Igniter\Flame\Database\Model;
 use Igniter\Flame\Database\Traits\Validation;
+use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Support\Carbon;
@@ -48,15 +50,12 @@ use Throwable;
  * @method static \Igniter\Flame\Database\Builder<static>|AutomationLog whereUpdatedAt($value)
  * @mixin Model
  */
+#[Appends(['action_name', 'status_name', 'created_since'])]
+#[Table(name: 'igniter_automation_logs')]
 class AutomationLog extends Model
 {
     use Prunable;
     use Validation;
-
-    /**
-     * @var string The database table name
-     */
-    protected $table = 'igniter_automation_logs';
 
     public $timestamps = true;
 
@@ -75,16 +74,6 @@ class AutomationLog extends Model
         'params' => 'array',
         'exception' => ['nullable', 'array'],
     ];
-
-    protected $casts = [
-        'automation_rule_id' => 'integer',
-        'rule_action_id' => 'integer',
-        'is_success' => 'boolean',
-        'params' => 'array',
-        'exception' => 'array',
-    ];
-
-    protected $appends = ['action_name', 'status_name', 'created_since'];
 
     public static function createLog($rule, string $message, bool $isSuccess, array $params = [], ?Throwable $exception = null): static
     {
@@ -140,5 +129,16 @@ class AutomationLog extends Model
         return static::query()
             ->whereNotNull('created_at')
             ->where('created_at', '<=', now()->subDays(setting('activity_log_timeout', 60)));
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'automation_rule_id' => 'integer',
+            'rule_action_id' => 'integer',
+            'is_success' => 'boolean',
+            'params' => 'array',
+            'exception' => 'array',
+        ];
     }
 }

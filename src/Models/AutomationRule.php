@@ -10,6 +10,7 @@ use Igniter\Flame\Database\Builder;
 use Igniter\Flame\Database\Model;
 use Igniter\Flame\Database\Traits\Purgeable;
 use Igniter\Flame\Database\Traits\Validation;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -56,15 +57,11 @@ use Throwable;
  * @method static Builder<static>|AutomationRule whereUpdatedAt($value)
  * @mixin Model
  */
+#[Table(name: 'igniter_automation_rules')]
 class AutomationRule extends Model
 {
     use Purgeable;
     use Validation;
-
-    /**
-     * @var string The database table name
-     */
-    protected $table = 'igniter_automation_rules';
 
     public $timestamps = true;
 
@@ -74,10 +71,6 @@ class AutomationRule extends Model
             'actions' => [RuleAction::class, 'delete' => true],
             'logs' => [AutomationLog::class, 'delete' => true],
         ],
-    ];
-
-    protected $casts = [
-        'config_data' => 'array',
     ];
 
     protected $purgeable = ['actions', 'conditions'];
@@ -346,5 +339,12 @@ class AutomationRule extends Model
         }
 
         return $validConditions->isNotEmpty();
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'config_data' => 'array',
+        ];
     }
 }
