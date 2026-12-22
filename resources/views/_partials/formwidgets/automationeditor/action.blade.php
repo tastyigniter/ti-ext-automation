@@ -11,7 +11,7 @@
                 class="btn btn-link text-muted px-1"
                 role="button"
                 tabindex="0"
-                aria-label="@lang('igniter.automation::default.text_drag_to_reorder')"
+                aria-label="{{ __('igniter.automation::default.text_drag_to_reorder') }}"
                 data-automation-handle
             ><i class="fa fa-grip-vertical"></i></span>
         @endunless
@@ -34,7 +34,7 @@
             <button
                 type="button"
                 class="btn btn-light btn-sm text-danger"
-                aria-label="@lang('igniter.automation::default.button_remove_action')"
+                aria-label="{{ __('igniter.automation::default.button_remove_action') }}"
                 data-automation-remove
             ><i class="fa fa-trash"></i></button>
         @endunless

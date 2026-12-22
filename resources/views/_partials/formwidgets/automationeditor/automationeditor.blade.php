@@ -2,8 +2,8 @@
     id="{{ $this->getId() }}"
     class="field-automationeditor"
     data-control="automationeditor"
-    data-text-and="@lang('igniter.automation::default.text_join_and')"
-    data-text-or="@lang('igniter.automation::default.text_join_or')"
+    data-text-and="{{ __('igniter.automation::default.text_join_and') }}"
+    data-text-or="{{ __('igniter.automation::default.text_join_or') }}"
 >
     <input type="hidden" name="{{ $fieldName }}[_loaded]" value="1">
 
@@ -29,7 +29,7 @@
                             <span class="badge rounded-pill text-bg-warning">@lang('igniter.automation::default.text_step_if')</span>
                             <h5 class="card-title mb-0">@lang('igniter.automation::default.text_if_title')</h5>
                         </div>
-                        <div class="btn-group" role="group" aria-label="@lang('igniter.automation::default.label_condition_match_type')">
+                        <div class="btn-group" role="group" aria-label="{{ __('igniter.automation::default.label_condition_match_type') }}">
                             @foreach(['all', 'any'] as $type)
                                 <input
                                     type="radio"
@@ -161,14 +161,14 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="{{ $this->getId('picker-title') }}">@lang('igniter.automation::default.text_add_action_title')</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@lang('igniter::admin.button_close')"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('igniter::admin.button_close') }}"></button>
                     </div>
                     <div class="modal-body">
                         <input
                             type="search"
                             class="form-control"
-                            placeholder="@lang('igniter.automation::default.text_search_actions')"
-                            aria-label="@lang('igniter.automation::default.text_search_actions')"
+                            placeholder="{{ __('igniter.automation::default.text_search_actions') }}"
+                            aria-label="{{ __('igniter.automation::default.text_search_actions') }}"
                             data-automation-picker-search
                         >
                         <p class="small text-muted mt-2">

@@ -22,7 +22,7 @@
                     class="btn btn-link text-muted px-1"
                     role="button"
                     tabindex="0"
-                    aria-label="@lang('igniter.automation::default.text_drag_to_reorder')"
+                    aria-label="{{ __('igniter.automation::default.text_drag_to_reorder') }}"
                     data-automation-handle
                 ><i class="fa fa-grip-vertical"></i></span>
             </div>
@@ -31,7 +31,7 @@
             <select
                 class="form-select"
                 name="{{ $inputName }}[subject]"
-                aria-label="@lang('igniter.automation::default.column_condition_attribute')"
+                aria-label="{{ __('igniter.automation::default.column_condition_attribute') }}"
                 data-automation-subject
                 data-request="{{ $this->getEventHandler('onLoadConditionRow') }}"
                 data-request-data="conditionKey: '{{ $conditionKey }}'"
@@ -51,7 +51,7 @@
             <select
                 class="form-select"
                 name="{{ $inputName }}[operator]"
-                aria-label="@lang('igniter.automation::default.column_condition_operator')"
+                aria-label="{{ __('igniter.automation::default.column_condition_operator') }}"
                 data-automation-operator
                 @disabled($this->previewMode)
             >
@@ -69,7 +69,7 @@
                 <select
                     class="form-select"
                     name="{{ $inputName }}[value]{{ $attribute['multiple'] ? '[]' : '' }}"
-                    aria-label="@lang('igniter.automation::default.column_condition_value')"
+                    aria-label="{{ __('igniter.automation::default.column_condition_value') }}"
                     data-control="selectlist"
                     @if($attribute['multiple']) multiple @endif
                     @disabled($this->previewMode)
@@ -103,7 +103,7 @@
                     class="form-control"
                     name="{{ $inputName }}[value]"
                     value="{{ is_array($condition['value']) ? implode(',', $condition['value']) : $condition['value'] }}"
-                    aria-label="@lang('igniter.automation::default.column_condition_value')"
+                    aria-label="{{ __('igniter.automation::default.column_condition_value') }}"
                     @disabled($this->previewMode)
                 >
             @endif
@@ -113,7 +113,7 @@
                 <button
                     type="button"
                     class="btn btn-light text-danger"
-                    aria-label="@lang('igniter.automation::default.button_remove_condition')"
+                    aria-label="{{ __('igniter.automation::default.button_remove_condition') }}"
                     data-automation-remove
                 ><i class="fa fa-trash"></i></button>
             </div>
